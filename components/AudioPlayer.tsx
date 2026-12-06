@@ -1,12 +1,18 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { inviteConfig } from '@/lib/invite.config';
 
 export function AudioPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    audioRef.current?.play().catch(() => {
+      setIsPlaying(false);
+    });
+  }, []);
 
   if (!inviteConfig.audio.enabled || !inviteConfig.audio.src) {
     return null;
@@ -34,6 +40,7 @@ export function AudioPlayer() {
       <audio
         ref={audioRef}
         src={inviteConfig.audio.src}
+        autoPlay
         onEnded={handleAudioEnd}
         onPause={() => setIsPlaying(false)}
         onPlay={() => setIsPlaying(true)}
